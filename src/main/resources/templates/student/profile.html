@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Profile', 'profile', ~{::main})}">
+<body>
+<main>
+<div class="row justify-content-center"><div class="col-lg-9">
+  <div class="mb-4"><h3 class="mb-1">My profile</h3>
+    <p class="text-muted mb-0">The more complete your profile, the better your AI match scores.</p></div>
+  <form th:action="@{/student/profile}" th:object="${profile}" method="post">
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-person-vcard me-2 text-primary"></i>Academic details</h6>
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">Roll number</label><input th:field="*{rollNo}" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Branch</label><input th:field="*{branch}" class="form-control" placeholder="e.g. CSE"></div>
+        <div class="col-md-4"><label class="form-label">Phone</label><input th:field="*{phone}" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">CGPA (0-10)</label><input th:field="*{cgpa}" type="number" step="0.01" min="0" max="10" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Graduation year</label><input th:field="*{graduationYear}" type="number" class="form-control"></div>
+      </div>
+    </div>
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-lightning-charge me-2 text-primary"></i>Skills &amp; resume</h6>
+      <div class="mb-3"><label class="form-label">Skills (comma separated)</label>
+        <input th:field="*{skills}" class="form-control" placeholder="java, spring boot, sql, html">
+        <div class="form-text">These are matched against each job's required skills.</div></div>
+      <div><label class="form-label">Resume summary</label>
+        <textarea th:field="*{resumeSummary}" rows="6" class="form-control" placeholder="Projects, internships, achievements..."></textarea>
+        <div class="form-text">Our AI compares this text with each job description.</div></div>
+    </div>
+    <button class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Save profile</button>
+  </form>
+</div></div>
+</main>
+</body>
+</html>

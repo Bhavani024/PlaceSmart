@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Post Job', 'newjob', ~{::main})}">
+<body>
+<main>
+<div class="row justify-content-center"><div class="col-lg-9">
+  <div class="mb-4"><h3 class="mb-1">Post a job</h3>
+    <p class="text-muted mb-0">Your posting goes live to students after admin approval.</p></div>
+  <form th:action="@{/recruiter/jobs}" th:object="${job}" method="post">
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-card-text me-2 text-primary"></i>Role details</h6>
+      <div class="row g-3">
+        <div class="col-md-8"><label class="form-label">Job title</label><input th:field="*{title}" class="form-control" placeholder="e.g. Java Backend Engineer" required></div>
+        <div class="col-md-4"><label class="form-label">Location</label><input th:field="*{location}" class="form-control" placeholder="Hyderabad"></div>
+        <div class="col-12"><label class="form-label">Description</label><textarea th:field="*{description}" rows="5" class="form-control" required></textarea>
+          <div class="form-text">Clear descriptions improve AI matching quality.</div></div>
+        <div class="col-12"><label class="form-label">Required skills (comma separated)</label>
+          <input th:field="*{requiredSkills}" class="form-control" placeholder="java, spring boot, mysql" required></div>
+      </div>
+    </div>
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-sliders me-2 text-primary"></i>Eligibility &amp; package</h6>
+      <div class="row g-3">
+        <div class="col-md-3"><label class="form-label">Min CGPA</label><input th:field="*{minCgpa}" type="number" step="0.01" min="0" max="10" class="form-control"></div>
+        <div class="col-md-3"><label class="form-label">Salary (LPA)</label><input th:field="*{salaryLpa}" type="number" step="0.1" class="form-control"></div>
+        <div class="col-md-3"><label class="form-label">Allowed branches</label><input th:field="*{allowedBranches}" class="form-control" placeholder="cse, it (blank = all)"></div>
+        <div class="col-md-3"><label class="form-label">Deadline</label><input th:field="*{deadline}" type="date" class="form-control" required></div>
+      </div>
+    </div>
+    <button class="btn btn-primary px-4"><i class="bi bi-send me-1"></i>Submit for approval</button>
+    <a class="btn btn-light ms-2" th:href="@{/recruiter/dashboard}">Cancel</a>
+  </form>
+</div></div>
+</main>
+</body>
+</html>

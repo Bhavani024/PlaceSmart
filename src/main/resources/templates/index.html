@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Home', 'home', ~{::main})}">
+<body>
+<main>
+<section class="hero mb-5">
+  <span class="badge-pill"><i class="bi bi-stars"></i> AI-powered placement matching</span>
+  <h1>Campus placements,<br>made smart.</h1>
+  <p class="lead">One portal for students, recruiters and placement cells. Every job is scored against every student's skills, so the right people meet the right opportunities faster.</p>
+  <a th:href="@{/register}" class="btn btn-light btn-lg px-4 me-2" sec:authorize="!isAuthenticated()" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">Create free account</a>
+  <a th:href="@{/login}" class="btn btn-outline-light btn-lg px-4" sec:authorize="!isAuthenticated()" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">Login</a>
+</section>
+
+<section class="row g-4 mb-5">
+  <div class="col-md-4"><div class="card card-hover p-4 h-100">
+    <div class="feature-icon soft-indigo mb-3"><i class="bi bi-bullseye"></i></div>
+    <h5>AI match score</h5>
+    <p class="text-muted mb-0">Skills, resume text and CGPA are combined into a single 0-100 score for every job, plus a clear skill-gap list.</p></div></div>
+  <div class="col-md-4"><div class="card card-hover p-4 h-100">
+    <div class="feature-icon soft-cyan mb-3"><i class="bi bi-sort-numeric-down"></i></div>
+    <h5>Ranked applicants</h5>
+    <p class="text-muted mb-0">Recruiters see applicants sorted by fit and move them from shortlisted to selected in one click.</p></div></div>
+  <div class="col-md-4"><div class="card card-hover p-4 h-100">
+    <div class="feature-icon soft-green mb-3"><i class="bi bi-graph-up-arrow"></i></div>
+    <h5>Live insights</h5>
+    <p class="text-muted mb-0">Placement officers approve drives and watch placement rates update in real time.</p></div></div>
+</section>
+
+<section class="mb-5">
+  <h3 class="text-center mb-4">How it works</h3>
+  <div class="row g-4">
+    <div class="col-md-4 d-flex gap-3"><div class="step-num">1</div>
+      <div><h6 class="mb-1">Recruiters post jobs</h6><p class="text-muted mb-0">Add required skills, minimum CGPA and eligible branches.</p></div></div>
+    <div class="col-md-4 d-flex gap-3"><div class="step-num">2</div>
+      <div><h6 class="mb-1">Admin approves</h6><p class="text-muted mb-0">The placement cell reviews every drive before students see it.</p></div></div>
+    <div class="col-md-4 d-flex gap-3"><div class="step-num">3</div>
+      <div><h6 class="mb-1">Students get matched</h6><p class="text-muted mb-0">Ranked recommendations appear instantly and applications are tracked end to end.</p></div></div>
+  </div>
+</section>
+
+<section class="cta-band" sec:authorize="!isAuthenticated()" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+  <h3 class="mb-2">Ready to get placed?</h3>
+  <p class="opacity-75 mb-4">Join as a student or a recruiter in under a minute.</p>
+  <a th:href="@{/register}" class="btn btn-light btn-lg px-4">Get started</a>
+</section>
+</main>
+</body>
+</html>

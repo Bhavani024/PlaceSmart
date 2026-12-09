@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Login', 'login', ~{::main})}">
+<body>
+<main>
+<div class="row g-0 justify-content-center align-items-stretch" style="max-width:980px;margin:0 auto">
+  <div class="col-lg-5 d-none d-lg-block pe-lg-3">
+    <div class="auth-side d-flex flex-column justify-content-center">
+      <h2 class="mb-3">Welcome back</h2>
+      <p class="opacity-75 mb-4">Log in to see your AI-matched opportunities, applicants and placement insights.</p>
+      <div class="d-flex gap-2 mb-2"><i class="bi bi-check-circle-fill"></i> Smart job recommendations</div>
+      <div class="d-flex gap-2 mb-2"><i class="bi bi-check-circle-fill"></i> Transparent application tracking</div>
+      <div class="d-flex gap-2"><i class="bi bi-check-circle-fill"></i> One portal for everyone</div>
+    </div>
+  </div>
+  <div class="col-lg-7"><div class="card p-4 p-md-5 h-100">
+    <h3 class="mb-1">Login</h3>
+    <p class="text-muted mb-4">Enter your account details to continue.</p>
+    <div class="alert alert-danger" th:if="${param.error}"><i class="bi bi-exclamation-triangle-fill me-2"></i>Invalid email or password (or the account is disabled).</div>
+    <div class="alert alert-info" th:if="${param.logout}"><i class="bi bi-info-circle-fill me-2"></i>You have been logged out.</div>
+    <form th:action="@{/login}" method="post">
+      <div class="mb-3"><label class="form-label">Email</label>
+        <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input name="username" type="email" class="form-control" placeholder="you@college.edu" required autofocus></div></div>
+      <div class="mb-4"><label class="form-label">Password</label>
+        <div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input name="password" type="password" class="form-control" placeholder="Your password" required></div></div>
+      <button class="btn btn-primary w-100 py-2">Login</button>
+    </form>
+    <p class="mt-4 mb-0 text-center text-muted">New to PlaceSmart? <a th:href="@{/register}" class="fw-semibold text-decoration-none">Create an account</a></p>
+  </div></div>
+</div>
+</main>
+</body>
+</html>

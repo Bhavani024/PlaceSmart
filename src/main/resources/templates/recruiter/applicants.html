@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Applicants', 'dashboard', ~{::main})}">
+<body>
+<main>
+<a class="text-decoration-none small" th:href="@{/recruiter/dashboard}"><i class="bi bi-arrow-left"></i> Back to my jobs</a>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-2 mb-4">
+  <div><h3 class="mb-1">Applicants: <span th:text="${job.title}">Job</span></h3>
+    <p class="text-muted mb-0"><i class="bi bi-sort-numeric-down me-1"></i>Ranked by AI match score, best fit first.</p></div>
+  <span class="chip chip-info"><i class="bi bi-people"></i><span th:text="${#lists.size(applications)}">0</span> applicants</span>
+</div>
+
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>#</th><th>Student</th><th>Branch / CGPA</th><th>Skills</th><th>AI match</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr th:each="a, it : ${applications}">
+        <td class="text-muted" th:text="${it.count}">1</td>
+        <td><div class="d-flex align-items-center gap-2">
+          <div class="avatar avatar-sm" th:text="${#strings.toUpperCase(#strings.substring(a.student.user.name,0,1))}">A</div>
+          <div><b th:text="${a.student.user.name}">Name</b><div class="small text-muted" th:text="${a.student.user.email}"></div></div></div></td>
+        <td><span th:text="${a.student.branch}"></span> &middot; <b th:text="${a.student.cgpa}"></b></td>
+        <td style="max-width:260px"><div class="d-flex flex-wrap gap-1" th:if="${a.student.skills != null}">
+          <span class="chip chip-neutral" th:each="s : ${a.student.skills.split(',')}" th:text="${s.trim()}">skill</span></div></td>
+        <td><div class="d-flex align-items-center gap-2"><div class="score-bar flex-grow-1"><div th:style="'width:' + ${a.matchScore} + '%'"></div></div>
+          <b th:text="${a.matchScore} + '%'">0%</b></div></td>
+        <td><form th:action="@{/recruiter/applications/{id}/status(id=${a.id})}" method="post" class="d-flex gap-1 m-0">
+          <select name="status" class="form-select form-select-sm" style="min-width:130px">
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == a.status}"></option></select>
+          <button class="btn btn-sm btn-primary" title="Save"><i class="bi bi-check-lg"></i></button></form></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(applications)}"><i class="bi bi-person-x"></i>No applicants yet.</div>
+</div>
+</main>
+</body>
+</html>

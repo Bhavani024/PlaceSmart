@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Recruiter Dashboard', 'dashboard', ~{::main})}">
+<body>
+<main>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div><h3 class="mb-1">Jobs by <span th:text="${recruiter.companyName}">Company</span></h3>
+    <p class="text-muted mb-0">Manage your openings and review ranked applicants.</p></div>
+  <a class="btn btn-primary" th:href="@{/recruiter/jobs/new}"><i class="bi bi-plus-lg me-1"></i>Post a job</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card stat-card"><div class="stat-icon soft-indigo"><i class="bi bi-briefcase"></i></div>
+    <div><div class="stat-value" th:text="${#lists.size(jobs)}">0</div><div class="stat-label">Jobs posted</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><div class="stat-icon soft-green"><i class="bi bi-patch-check"></i></div>
+    <div><div class="stat-value" th:text="${jobs.?[approved].size()}">0</div><div class="stat-label">Approved</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><div class="stat-icon soft-amber"><i class="bi bi-hourglass-split"></i></div>
+    <div><div class="stat-value" th:text="${jobs.?[!approved and active].size()}">0</div><div class="stat-label">Awaiting approval</div></div></div></div>
+</div>
+
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>Job</th><th>Deadline</th><th>Approval</th><th>Applicants</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="j : ${jobs}">
+        <td><b th:text="${j.title}">Title</b><div class="small text-muted" th:text="${j.location}"></div></td>
+        <td th:text="${j.deadline}"></td>
+        <td><span class="status status-APPROVED" th:if="${j.approved}">Approved</span>
+            <span class="status status-PENDING" th:if="${!j.approved and j.active}">Pending</span>
+            <span class="status status-REJECTED" th:if="${!j.approved and !j.active}">Rejected</span></td>
+        <td><span class="chip chip-info"><i class="bi bi-people"></i><span th:text="${counts.get(j.id)}">0</span></span></td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/recruiter/jobs/{id}/applicants(id=${j.id})}">View applicants</a></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(jobs)}"><i class="bi bi-briefcase"></i>No jobs posted yet.</div>
+</div>
+</main>
+</body>
+</html>

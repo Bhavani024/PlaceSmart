@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Jobs for me', 'jobs', ~{::main})}">
+<body>
+<main>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div><h3 class="mb-1">Jobs ranked by AI match</h3>
+    <p class="text-muted mb-0"><span id="jobCount" th:text="${#lists.size(matches)}">0</span> opportunities &middot;
+      <span class="chip chip-ok">skill you have</span> <span class="chip chip-gap">skill gap</span></p></div>
+  <div class="d-flex gap-3 align-items-center">
+    <div class="input-group" style="max-width:260px"><span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input id="jobSearch" class="form-control" placeholder="Search title or company"></div>
+    <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" id="onlyEligible">
+      <label class="form-check-label small" for="onlyEligible">Eligible only</label></div>
+  </div>
+</div>
+
+<div class="card empty" th:if="${#lists.isEmpty(matches)}"><i class="bi bi-inbox"></i>No open jobs right now. Check back soon.</div>
+<div class="card empty d-none" id="noResults"><i class="bi bi-search"></i>No jobs match your filters.</div>
+
+<div class="card card-hover p-4 mb-3 job-card" th:each="m : ${matches}"
+     th:attr="data-search=${#strings.toLowerCase(m.job.title + ' ' + m.job.recruiter.companyName)},data-eligible=${m.eligible}">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-9">
+      <div class="d-flex gap-3">
+        <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(m.job.recruiter.companyName,0,1))}">A</div>
+        <div class="flex-grow-1">
+          <h5 class="mb-1" th:text="${m.job.title}">Job title</h5>
+          <div class="text-muted small mb-2">
+            <span class="me-3"><i class="bi bi-building me-1"></i><span th:text="${m.job.recruiter.companyName}"></span></span>
+            <span class="me-3"><i class="bi bi-geo-alt me-1"></i><span th:text="${m.job.location}"></span></span>
+            <span class="me-3"><i class="bi bi-cash-stack me-1"></i><span th:text="${m.job.salaryLpa} + ' LPA'"></span></span>
+            <span><i class="bi bi-calendar-event me-1"></i>Apply by <span th:text="${m.job.deadline}"></span></span></div>
+          <p class="mb-2" th:text="${m.job.description}">Description</p>
+          <div class="d-flex flex-wrap gap-1 mb-2">
+            <span class="chip" th:each="s : ${m.job.requiredSkills.split(',')}" th:with="sk=${s.trim().toLowerCase()}"
+                  th:classappend="${#lists.contains(m.missing, sk)} ? 'chip-gap' : 'chip-ok'" th:text="${s.trim()}">skill</span>
+          </div>
+          <div class="small text-muted">
+            <i class="bi bi-mortarboard me-1"></i>Min CGPA <b th:text="${m.job.minCgpa}">0</b>
+            &nbsp;&middot;&nbsp;<i class="bi bi-diagram-3 me-1"></i>Branches
+            <b th:text="${#strings.isEmpty(m.job.allowedBranches)} ? 'All' : ${m.job.allowedBranches}">All</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 text-md-end">
+      <div class="d-flex flex-md-column align-items-center align-items-md-end gap-3 justify-content-between">
+        <div class="ring" th:classappend="${m.score >= 70} ? 'ring-high' : (${m.score >= 40} ? 'ring-mid' : 'ring-low')"
+             th:style="'--p:' + ${m.score}"><span th:text="${m.score} + '%'">0%</span></div>
+        <div>
+          <span class="chip chip-ok" th:if="${m.applied}"><i class="bi bi-check-circle-fill"></i>Applied</span>
+          <span class="chip chip-gap" th:if="${!m.applied and !m.eligible}"><i class="bi bi-slash-circle"></i>Not eligible</span>
+          <form th:if="${!m.applied and m.eligible}" th:action="@{/student/jobs/{id}/apply(id=${m.job.id})}" method="post" class="m-0">
+            <button class="btn btn-primary px-4">Apply</button></form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var q = document.getElementById('jobSearch'), only = document.getElementById('onlyEligible');
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.job-card'));
+    var count = document.getElementById('jobCount'), none = document.getElementById('noResults');
+    function apply() {
+      var t = q.value.trim().toLowerCase(), n = 0;
+      cards.forEach(function (c) {
+        var ok = c.dataset.search.indexOf(t) !== -1 && (!only.checked || c.dataset.eligible === 'true');
+        c.classList.toggle('d-none', !ok);
+        if (ok) n++;
+      });
+      count.textContent = n;
+      none.classList.toggle('d-none', n !== 0 || cards.length === 0);
+    }
+    q.addEventListener('input', apply);
+    only.addEventListener('change', apply);
+  })();
+</script>
+</main>
+</body>
+</html>

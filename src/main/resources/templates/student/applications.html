@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('My Applications', 'applications', ~{::main})}">
+<body>
+<main>
+<div class="mb-4"><h3 class="mb-1">My applications</h3>
+  <p class="text-muted mb-0">Track every application from applied to selected.</p></div>
+
+<div class="card empty" th:if="${#lists.isEmpty(applications)}"><i class="bi bi-send"></i>
+  You haven't applied to any job yet.<br><a th:href="@{/student/jobs}" class="btn btn-primary mt-3">Browse jobs</a></div>
+
+<div class="card p-3 mb-3" th:each="a : ${applications}">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-5 d-flex gap-3 align-items-center">
+      <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(a.job.recruiter.companyName,0,1))}">A</div>
+      <div><h6 class="mb-0" th:text="${a.job.title}">Job</h6>
+        <div class="small text-muted"><span th:text="${a.job.recruiter.companyName}"></span> &middot;
+          applied <span th:text="${#temporals.format(a.appliedAt,'dd MMM yyyy')}"></span></div></div>
+    </div>
+    <div class="col-md-3">
+      <div class="tracker" th:unless="${a.status.name() == 'REJECTED'}">
+        <span class="dot" th:each="i : ${#numbers.sequence(0,3)}" th:classappend="${i le a.status.ordinal()} ? 'done'"></span>
+      </div>
+      <div class="small text-muted mt-1" th:unless="${a.status.name() == 'REJECTED'}">Applied → Shortlisted → Interview → Selected</div>
+    </div>
+    <div class="col-md-2"><div class="small text-muted">AI match</div><b th:text="${a.matchScore} + '%'">0%</b></div>
+    <div class="col-md-2 text-md-end"><span class="status" th:classappend="'status-' + ${a.status}" th:text="${a.status}">APPLIED</span></div>
+  </div>
+</div>
+</main>
+</body>
+</html>
