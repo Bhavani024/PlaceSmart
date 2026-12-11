@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Colleges', 'colleges', ~{::main})}">
+<body>
+<main>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div><h3 class="mb-1">Colleges</h3>
+    <div class="mb-3" th:if="${status == 'pending'}">
+  <span class="chip chip-gap">Showing pending applications only</span>
+  <a th:href="@{/admin/colleges}" class="ms-2 small fw-semibold text-decoration-none">Show all colleges</a>
+</div>
+    <p class="text-muted mb-0">Accept an application to create the college's single admin account; the login is emailed to the contact address.</p></div>
+  <a class="btn btn-primary" th:href="@{/admin/colleges/new}"><i class="bi bi-plus-lg me-1"></i>Add college</a>
+</div>
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>College</th><th>Contact / admin</th><th>Roll numbers</th><th>Students</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      <tr th:each="c : ${colleges}">
+        <td><b th:text="${c.name}">College</b>
+          <div class="small text-muted"><span th:text="${c.address}"></span><span th:if="${c.city != null}">, <span th:text="${c.city}"></span></span></div></td>
+        <td><span th:text="${c.admin != null} ? ${c.admin.name} : ${c.contactName}">Name</span>
+          <div class="small text-muted" th:text="${c.admin != null} ? ${c.admin.email} : ${c.contactEmail}"></div>
+          <div class="small text-muted" th:text="${c.contactPhone}"></div></td>
+        <td th:text="${rosterCounts.get(c.id)}">0</td>
+        <td><a th:href="@{/admin/students(collegeId=${c.id})}" th:text="${studentCounts.get(c.id)}">0</a></td>
+        <td><span class="status status-APPROVED" th:if="${c.verified}">Verified</span>
+            <span class="status status-REJECTED" th:if="${!c.verified and c.rejected}">Rejected</span>
+            <span class="status status-PENDING" th:if="${!c.verified and !c.rejected and c.admin == null}">Application</span>
+            <span class="status status-PENDING" th:if="${!c.verified and !c.rejected and c.admin != null}">Suspended</span></td>
+        <td><div class="d-flex gap-1 justify-content-end">
+          <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/students/new(collegeId=${c.id})}" th:if="${c.verified}">Add student</a>
+          <form th:if="${!c.verified}" th:action="@{/admin/colleges/{id}/accept(id=${c.id})}" method="post" class="m-0">
+            <button class="btn btn-sm btn-success" th:text="${c.admin == null} ? 'Accept &amp; email login' : 'Re-activate'">Accept</button></form>
+          <form th:if="${!c.verified and !c.rejected and c.admin == null}" th:action="@{/admin/colleges/{id}/reject(id=${c.id})}" method="post" class="m-0"
+                data-confirm="Reject this application?">
+            <button class="btn btn-sm btn-outline-danger">Reject</button></form>
+          <form th:if="${c.verified}" th:action="@{/admin/colleges/{id}/suspend(id=${c.id})}" method="post" class="m-0"
+                data-confirm="Suspend this college? Its admin and students will not be able to log in.">
+            <button class="btn btn-sm btn-outline-secondary">Suspend</button></form>
+          <form th:action="@{/admin/colleges/{id}/delete(id=${c.id})}" method="post" class="m-0"
+                data-confirm="Remove this college together with its admin, students, roll numbers and jobs? This cannot be undone.">
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></div></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(colleges)}"><i class="bi bi-bank"></i>No colleges yet.</div>
+</div>
+</main>
+</body>
+</html>

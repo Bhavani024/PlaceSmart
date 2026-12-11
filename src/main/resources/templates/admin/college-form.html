@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Add college', 'colleges', ~{::main})}">
+<body>
+<main>
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="mb-4"><h3 class="mb-1">Add a college</h3>
+    <p class="text-muted mb-0">The college is accepted immediately. A temporary password is generated and emailed to the contact address.</p></div>
+  <form th:action="@{/admin/colleges}" th:object="${form}" method="post" class="needs-validation" novalidate>
+    <div class="card p-4 mb-3">
+      <div class="row g-3">
+        <div class="col-md-8"><label class="form-label">College name</label>
+          <input th:field="*{collegeName}" class="form-control" required minlength="3" maxlength="150" th:classappend="${#fields.hasErrors('collegeName')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('collegeName')}" th:errors="*{collegeName}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('collegeName')}">Enter the full college name (3-150 characters)</div></div>
+        <div class="col-md-4"><label class="form-label">City</label>
+          <input th:field="*{city}" class="form-control" required maxlength="100" th:classappend="${#fields.hasErrors('city')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('city')}">Enter the city</div></div>
+        <div class="col-12"><label class="form-label">Address</label>
+          <input th:field="*{address}" class="form-control" required minlength="5" maxlength="255" th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('address')}">Enter the college address</div></div>
+        <div class="col-md-6"><label class="form-label">Contact person (will be the admin)</label>
+          <input th:field="*{name}" class="form-control" required minlength="2" maxlength="80" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('name')}">Enter a name (2-80 characters)</div></div>
+        <div class="col-md-6"><label class="form-label">Phone</label>
+          <input th:field="*{phone}" class="form-control" required maxlength="15" pattern="[0-9+\- ]{8,15}" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('phone')}">Enter a valid phone number</div></div>
+        <div class="col-12"><label class="form-label">Official email</label>
+          <input th:field="*{email}" type="email" class="form-control" placeholder="placement@college.edu" required maxlength="120" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('email')}">Enter a valid email address</div>
+          <div class="form-text">The admin login details are sent to this address.</div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary px-4">Add &amp; email login</button>
+    <a class="btn btn-light ms-2" th:href="@{/admin/colleges}">Cancel</a>
+  </form>
+</div></div>
+</main>
+</body>
+</html>

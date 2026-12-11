@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Job details', 'jobs', ~{::main})}">
+<body>
+<main>
+<a class="text-decoration-none small" th:href="@{/student/jobs}"><i class="bi bi-arrow-left"></i> Back to jobs</a>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-8">
+    <div class="card p-4 mb-3">
+      <div class="d-flex gap-3 align-items-start">
+        <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(m.job.companyName,0,1))}">A</div>
+        <div class="flex-grow-1">
+          <h3 class="mb-1" th:text="${m.job.title}">Job title</h3>
+          <div class="text-muted">
+            <span class="me-3"><i class="bi bi-building me-1"></i><span th:text="${m.job.companyName}">Company</span></span>
+            <span class="me-3"><i class="bi bi-geo-alt me-1"></i><span th:text="${m.job.location}">Location</span></span>
+            <span class="me-3"><i class="bi bi-cash-stack me-1"></i><b th:text="${m.job.salaryLpa} + ' LPA'">0 LPA</b></span>
+            <span><i class="bi bi-calendar-event me-1"></i>Apply by <b th:text="${m.job.deadline}">date</b></span></div>
+          <div class="mt-2"><span class="chip chip-gap" th:unless="${m.open}"><i class="bi bi-lock"></i>Applications closed</span></div>
+        </div>
+        <div class="ring" th:classappend="${m.score >= 70} ? 'ring-high' : (${m.score >= 40} ? 'ring-mid' : 'ring-low')"
+             th:style="'--p:' + ${m.score}"><span th:text="${m.score} + '%'">0%</span></div>
+      </div>
+    </div>
+
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-card-text me-2 text-primary"></i>Job description</h6>
+      <div style="white-space:pre-line" th:text="${m.job.description}">Description</div>
+    </div>
+
+    <div class="card p-4">
+      <h6 class="mb-3"><i class="bi bi-lightning-charge me-2 text-primary"></i>Skills</h6>
+      <div class="d-flex flex-wrap gap-1 mb-2">
+        <span class="chip" th:each="s : ${m.job.requiredSkills.split(',')}" th:with="sk=${s.trim().toLowerCase()}"
+              th:classappend="${#lists.contains(m.missing, sk)} ? 'chip-gap' : 'chip-ok'" th:text="${s.trim()}">skill</span></div>
+      <div class="small text-muted"><span class="chip chip-ok">green</span> skills you have &nbsp;
+        <span class="chip chip-gap">amber</span> skills to build. Upload a fresh resume on your <a th:href="@{/student/profile}">profile</a> to update them.</div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-clipboard-check me-2 text-primary"></i>Eligibility</h6>
+      <ul class="list-unstyled small mb-3">
+        <li class="mb-2"><i class="bi bi-mortarboard me-2 text-muted"></i>Minimum CGPA: <b th:text="${m.job.minCgpa == null or m.job.minCgpa == 0} ? 'None' : ${m.job.minCgpa}">0</b>
+          <span class="text-muted" th:if="${profile.cgpa != null}">(yours: <span th:text="${profile.cgpa}"></span>)</span></li>
+        <li class="mb-2"><i class="bi bi-exclamation-diamond me-2 text-muted"></i>Max backlogs: <b th:text="${m.job.maxBacklogs == null} ? 'No limit' : ${m.job.maxBacklogs}">No limit</b>
+          <span class="text-muted" th:if="${profile.backlogs != null}">(yours: <span th:text="${profile.backlogs}"></span>)</span></li>
+        <li class="mb-2"><i class="bi bi-diagram-3 me-2 text-muted"></i>Branches: <b th:text="${#strings.isEmpty(m.job.allowedBranches)} ? 'All' : ${m.job.allowedBranches}">All</b>
+          <span class="text-muted" th:if="${profile.branch != null}">(yours: <span th:text="${profile.branch}"></span>)</span></li>
+        <li class="mb-2"><i class="bi bi-cash-stack me-2 text-muted"></i>Package: <b th:text="${m.job.salaryLpa} + ' LPA'">0</b>
+          <span class="text-muted" th:if="${profile.placed}">(you are placed at <span th:text="${profile.placedSalaryLpa}"></span> LPA)</span></li>
+        <li><i class="bi bi-calendar-event me-2 text-muted"></i>Deadline: <b th:text="${m.job.deadline}">date</b></li>
+      </ul>
+
+      <div class="alert alert-success py-2 small d-flex gap-2" th:if="${m.eligible and !m.applied and m.open}">
+        <i class="bi bi-check-circle-fill"></i><div>You meet all the criteria for this job.</div></div>
+      <div class="alert alert-danger py-2 small" th:unless="${m.eligible}">
+        <div class="fw-semibold mb-1"><i class="bi bi-slash-circle me-1"></i>You can't apply to this job</div>
+        <ul class="mb-0 ps-3"><li th:each="b : ${m.blockers}" th:text="${b}">reason</li></ul></div>
+
+      <span class="chip chip-ok" th:if="${m.applied}"><i class="bi bi-check-circle-fill"></i>You have applied</span>
+      <form th:if="${!m.applied and m.eligible and m.open}" th:action="@{/student/jobs/{id}/apply(id=${m.job.id})}" method="post" class="m-0">
+        <input type="hidden" name="from" value="detail">
+        <button class="btn btn-primary w-100">Apply now</button></form>
+    </div>
+  </div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Recruiters', 'recruiters', ~{::main})}">
+<body>
+<main>
+<div class="mb-4"><h3 class="mb-1">Recruiter verification</h3>
+  <p class="text-muted mb-0">Recruiters who want to hire from your college. Only verified recruiters can post jobs that your students see.</p></div>
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>Recruiter</th><th>Company</th><th>Requested</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      <tr th:each="a : ${approvals}">
+        <td><b th:text="${a.recruiter.name}">Name</b><div class="small text-muted" th:text="${a.recruiter.email}"></div></td>
+        <td th:text="${a.recruiter.companyName}">Company</td>
+        <td th:text="${#temporals.format(a.requestedAt,'dd MMM yyyy')}"></td>
+        <td><span class="status" th:classappend="'status-' + ${a.status}" th:text="${a.status}">PENDING</span></td>
+        <td><div class="d-flex gap-1 justify-content-end">
+          <form th:if="${a.status.name() != 'APPROVED'}" th:action="@{/college/recruiters/{id}/decision(id=${a.id})}" method="post" class="m-0">
+            <input type="hidden" name="action" value="approve">
+            <button class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Verify</button></form>
+          <form th:if="${a.status.name() == 'PENDING'}" th:action="@{/college/recruiters/{id}/decision(id=${a.id})}" method="post" class="m-0">
+            <input type="hidden" name="action" value="reject">
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button></form>
+          <form th:if="${a.status.name() == 'APPROVED'}" th:action="@{/college/recruiters/{id}/decision(id=${a.id})}" method="post" class="m-0"
+                data-confirm="Revoke this recruiter? Their jobs will no longer be shown to your students.">
+            <input type="hidden" name="action" value="revoke">
+            <button class="btn btn-sm btn-outline-danger">Revoke</button></form>
+        </div></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(approvals)}"><i class="bi bi-building-check"></i>No recruiter has requested your college yet.</div>
+</div>
+</main>
+</body>
+</html>

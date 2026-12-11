@@ -27,4 +27,9 @@ public class User {
 
     private String companyName;   // recruiters only
     private boolean enabled = true;
+
+    /** Set for STUDENT and COLLEGE_ADMIN users. */
+    @ManyToOne
+    @JoinColumn(name = "college_id")
+    private College college;
 }

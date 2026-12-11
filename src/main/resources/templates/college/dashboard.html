@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('College Dashboard', 'dashboard', ~{::main})}">
+<body>
+<main>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div><h3 class="mb-1" th:text="${college.name}">College</h3><p class="text-muted mb-0">Placement overview for your college.</p></div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" th:href="@{/college/roster}"><i class="bi bi-card-list me-1"></i>Add roll numbers</a>
+    <a class="btn btn-primary" th:href="@{/college/jobs/new}"><i class="bi bi-plus-lg me-1"></i>Post a job</a>
+  </div>
+</div>
+
+<div class="callout mb-4" th:if="${pendingRecruiters > 0}">
+  <i class="bi bi-bell-fill fs-4"></i>
+  <div><b><span th:text="${pendingRecruiters}">0</span> recruiter(s) waiting for your verification.</b>
+    <a th:href="@{/college/recruiters}" class="fw-semibold ms-1">Review now &rarr;</a></div>
+</div>
+
+<div class="card p-4 mb-4">
+  <div class="d-flex justify-content-between mb-2"><h6 class="mb-0">Placement rate</h6>
+    <b class="text-primary" th:text="${placementRate} + '%'">0%</b></div>
+  <div class="progress" style="height:12px;border-radius:99px"><div class="progress-bar"
+       th:style="'width:' + ${placementRate} + '%;background:linear-gradient(90deg,#4f46e5,#06b6d4)'"></div></div>
+  <div class="small text-muted mt-2"><span th:text="${placed}">0</span> of <span th:text="${students}">0</span> registered students placed</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-3 col-6"><a class="text-decoration-none text-reset" th:href="@{/college/roster}"><div class="card stat-card card-hover"><div class="stat-icon soft-indigo"><i class="bi bi-card-list"></i></div>
+    <div><div class="stat-value" th:text="${rosterSize}">0</div><div class="stat-label">Roll numbers added</div></div></div></a></div>
+  <div class="col-md-3 col-6"><a class="text-decoration-none text-reset" th:href="@{/college/students}"><div class="card stat-card card-hover"><div class="stat-icon soft-cyan"><i class="bi bi-mortarboard"></i></div>
+    <div><div class="stat-value" th:text="${students}">0</div><div class="stat-label">Students registered</div></div></div></a></div>
+  <div class="col-md-3 col-6"><a class="text-decoration-none text-reset" th:href="@{/college/students(filter='placed')}"><div class="card stat-card card-hover"><div class="stat-icon soft-green"><i class="bi bi-trophy"></i></div>
+    <div><div class="stat-value" th:text="${placed}">0</div><div class="stat-label">Placed</div></div></div></a></div>
+  <div class="col-md-3 col-6"><a class="text-decoration-none text-reset" th:href="@{/college/jobs}"><div class="card stat-card card-hover"><div class="stat-icon soft-rose"><i class="bi bi-briefcase"></i></div>
+    <div><div class="stat-value" th:text="${jobCount}">0</div><div class="stat-label">Jobs for your students</div></div></div></a></div>
+  <div class="col-md-3 col-6"><a class="text-decoration-none text-reset" th:href="@{/college/recruiters}"><div class="card stat-card card-hover"><div class="stat-icon soft-green"><i class="bi bi-building-check"></i></div>
+    <div><div class="stat-value" th:text="${approvedRecruiters}">0</div><div class="stat-label">Verified recruiters</div></div></div></a></div>
+  <div class="col-md-3 col-6"><a class="text-decoration-none text-reset" th:href="@{/college/recruiters}"><div class="card stat-card card-hover"><div class="stat-icon soft-amber"><i class="bi bi-hourglass-split"></i></div>
+    <div><div class="stat-value" th:text="${pendingRecruiters}">0</div><div class="stat-label">Pending recruiters</div></div></div></a></div>
+</div>
+</main>
+</body>
+</html>

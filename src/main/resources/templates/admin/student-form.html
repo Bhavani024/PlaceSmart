@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Add student', 'students', ~{::main})}">
+<body>
+<main>
+<div class="row justify-content-center"><div class="col-lg-6">
+  <div class="mb-4"><h3 class="mb-1">Add a student</h3>
+    <p class="text-muted mb-0">Creates the account directly. The roll number is added to the college's list automatically if it is not there yet.</p></div>
+  <form th:action="@{/admin/students}" th:object="${form}" method="post" class="needs-validation" novalidate>
+    <div class="card p-4 mb-3">
+      <div class="mb-3"><label class="form-label">College</label>
+        <select th:field="*{collegeId}" class="form-select" required th:classappend="${#fields.hasErrors('collegeId')} ? 'is-invalid'">
+          <option value="">Select college</option>
+          <option th:each="c : ${colleges}" th:value="${c.id}" th:text="${c.name + ' - ' + c.city}">College</option></select>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('collegeId')}" th:errors="*{collegeId}"></div>
+        <div class="invalid-feedback" th:unless="${#fields.hasErrors('collegeId')}">Select a college</div></div>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Full name</label>
+          <input th:field="*{name}" class="form-control" required minlength="2" maxlength="80" th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('name')}">Enter the name</div></div>
+        <div class="col-md-6"><label class="form-label">Roll number</label>
+          <input th:field="*{rollNo}" class="form-control" required maxlength="30" pattern="[A-Za-z0-9][A-Za-z0-9\/_.\-]{1,29}"
+                 th:classappend="${#fields.hasErrors('rollNo')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('rollNo')}" th:errors="*{rollNo}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('rollNo')}">2-30 characters: letters, digits, / _ . -</div></div>
+        <div class="col-12"><label class="form-label">Email</label>
+          <input th:field="*{email}" type="email" class="form-control" required maxlength="120" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('email')}">Enter a valid email</div></div>
+        <div class="col-md-6"><label class="form-label">Password</label>
+          <input th:field="*{password}" type="password" class="form-control" required minlength="8" maxlength="64"
+                 pattern="(?=.*[A-Za-z])(?=.*\d).{8,64}" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('password')}">At least 8 characters with a letter and a number</div></div>
+        <div class="col-md-6"><label class="form-label">Confirm password</label>
+          <input th:field="*{confirmPassword}" type="password" class="form-control" required th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('confirmPassword')}">Passwords must match</div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary px-4">Create student</button>
+    <a class="btn btn-light ms-2" th:href="@{/admin/students}">Cancel</a>
+  </form>
+</div></div>
+</main>
+</body>
+</html>

@@ -12,9 +12,9 @@
 <div class="card p-3 mb-3" th:each="a : ${applications}">
   <div class="row g-3 align-items-center">
     <div class="col-md-5 d-flex gap-3 align-items-center">
-      <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(a.job.recruiter.companyName,0,1))}">A</div>
-      <div><h6 class="mb-0" th:text="${a.job.title}">Job</h6>
-        <div class="small text-muted"><span th:text="${a.job.recruiter.companyName}"></span> &middot;
+      <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(a.job.companyName,0,1))}">A</div>
+      <div><h6 class="mb-0"><a class="text-reset text-decoration-none" th:href="@{/student/jobs/{id}(id=${a.job.id})}" th:text="${a.job.title}">Job</a></h6>
+        <div class="small text-muted"><span th:text="${a.job.companyName}"></span> &middot;
           applied <span th:text="${#temporals.format(a.appliedAt,'dd MMM yyyy')}"></span></div></div>
     </div>
     <div class="col-md-3">

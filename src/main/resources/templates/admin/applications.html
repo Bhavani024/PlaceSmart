@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Applications', 'dashboard', ~{::main})}">
+<body>
+<main>
+<a class="text-decoration-none small" th:href="@{/admin/dashboard}"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
+<div class="mb-4 mt-2"><h3 class="mb-1">All applications</h3>
+  <p class="text-muted mb-0">Every job application across all colleges, newest first.</p></div>
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>Student</th><th>College</th><th>Job</th><th>Company</th><th>Package</th><th>Applied</th><th>AI match</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr th:each="a : ${applications}">
+        <td><a class="fw-bold text-reset text-decoration-none" th:href="@{/admin/students/{id}(id=${a.student.id})}" th:text="${a.student.user.name}">Name</a>
+          <div class="small text-muted" th:text="${a.student.rollNo}">ROLL</div></td>
+        <td th:text="${a.student.college.name}">College</td>
+        <td th:text="${a.job.title}">Job</td>
+        <td th:text="${a.job.companyName}">Company</td>
+        <td th:text="${a.job.salaryLpa} + ' LPA'">0</td>
+        <td th:text="${#temporals.format(a.appliedAt,'dd MMM yyyy')}"></td>
+        <td th:text="${a.matchScore} + '%'">0%</td>
+        <td><span class="status" th:classappend="'status-' + ${a.status}" th:text="${a.status}">APPLIED</span></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(applications)}"><i class="bi bi-send"></i>No applications yet.</div>
+</div>
+</main>
+</body>
+</html>

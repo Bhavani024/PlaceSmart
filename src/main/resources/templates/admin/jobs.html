@@ -3,23 +3,26 @@
       th:replace="~{layout :: layout('Manage Jobs', 'jobs', ~{::main})}">
 <body>
 <main>
-<div class="mb-4"><h3 class="mb-1">Job postings</h3><p class="text-muted mb-0">Approve or reject drives submitted by recruiters.</p></div>
+<div class="mb-4"><h3 class="mb-1">All jobs</h3><p class="text-muted mb-0">Jobs posted by recruiters and college admins. Close or delete any of them.</p></div>
 <div class="card overflow-hidden">
   <div class="table-responsive"><table class="table table-modern align-middle">
-    <thead><tr><th>Job</th><th>Company</th><th>Min CGPA</th><th>Deadline</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <thead><tr><th>Job</th><th>Company</th><th>Posted by</th><th>Package</th><th>Deadline</th><th>Applicants</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
     <tbody>
       <tr th:each="j : ${jobs}">
         <td><b th:text="${j.title}">Title</b><div class="small text-muted" th:text="${j.location}"></div></td>
-        <td th:text="${j.recruiter.companyName}"></td>
-        <td th:text="${j.minCgpa}"></td>
+        <td th:text="${j.companyName}">Company</td>
+        <td><span class="chip chip-neutral" th:text="${j.postedBy.role.name() == 'COLLEGE_ADMIN'} ? 'College · ' + ${j.college.name} : 'Recruiter · ' + ${j.postedBy.name}">who</span></td>
+        <td th:text="${j.salaryLpa} + ' LPA'">0</td>
         <td th:text="${j.deadline}"></td>
-        <td><span class="status status-APPROVED" th:if="${j.approved}">Approved</span>
-            <span class="status status-PENDING" th:if="${!j.approved and j.active}">Pending</span>
-            <span class="status status-REJECTED" th:if="${!j.approved and !j.active}">Rejected</span></td>
+        <td th:text="${counts.get(j.id)}">0</td>
+        <td><span class="status status-APPROVED" th:if="${j.active and !j.deadline.isBefore(#temporals.createToday())}">Open</span>
+            <span class="status status-REJECTED" th:if="${!j.active}">Closed</span>
+            <span class="status status-PENDING" th:if="${j.active and j.deadline.isBefore(#temporals.createToday())}">Expired</span></td>
         <td><div class="d-flex gap-1 justify-content-end">
-          <form th:if="${!j.approved}" th:action="@{/admin/jobs/{id}/approve(id=${j.id})}" method="post" class="m-0"><button class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Approve</button></form>
-          <form th:if="${j.approved or j.active}" th:action="@{/admin/jobs/{id}/reject(id=${j.id})}" method="post" class="m-0"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button></form>
-        </div></td>
+          <form th:action="@{/admin/jobs/{id}/toggle(id=${j.id})}" method="post" class="m-0">
+            <button class="btn btn-sm btn-outline-secondary" th:text="${j.active} ? 'Close' : 'Re-open'">Close</button></form>
+          <form th:action="@{/admin/jobs/{id}/delete(id=${j.id})}" method="post" class="m-0" data-confirm="Delete this job and its applications?">
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></div></td>
       </tr>
     </tbody></table></div>
   <div class="empty" th:if="${#lists.isEmpty(jobs)}"><i class="bi bi-briefcase"></i>No jobs have been posted yet.</div>

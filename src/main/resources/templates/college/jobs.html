@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Jobs', 'jobs', ~{::main})}">
+<body>
+<main>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div><h3 class="mb-1">Jobs for your students</h3>
+    <p class="text-muted mb-0">Jobs you posted and jobs from recruiters you verified.</p></div>
+  <a class="btn btn-primary" th:href="@{/college/jobs/new}"><i class="bi bi-plus-lg me-1"></i>Post a job</a>
+</div>
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>Job</th><th>Company</th><th>Posted by</th><th>Package</th><th>Eligibility</th><th>Deadline</th><th>Status</th><th>Applicants</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="j : ${jobs}">
+        <td><b th:text="${j.title}">Title</b><div class="small text-muted" th:text="${j.location}"></div></td>
+        <td th:text="${j.companyName}">Company</td>
+        <td><span class="chip chip-info" th:if="${j.postedBy.id == meId}">You</span>
+            <span class="chip chip-neutral" th:unless="${j.postedBy.id == meId}" th:text="'Recruiter · ' + ${j.postedBy.name}">Recruiter</span></td>
+        <td th:text="${j.salaryLpa} + ' LPA'">0</td>
+        <td class="small">CGPA &ge; <span th:text="${j.minCgpa}">0</span><br>
+          Backlogs <span th:text="${j.maxBacklogs == null} ? 'any' : '&le; ' + ${j.maxBacklogs}">any</span></td>
+        <td th:text="${j.deadline}"></td>
+        <td><span class="status status-APPROVED" th:if="${j.active and !j.deadline.isBefore(#temporals.createToday())}">Open</span>
+            <span class="status status-REJECTED" th:if="${!j.active}">Closed</span>
+            <span class="status status-PENDING" th:if="${j.active and j.deadline.isBefore(#temporals.createToday())}">Expired</span></td>
+        <td><span class="chip chip-info"><i class="bi bi-people"></i><span th:text="${counts.get(j.id)}">0</span></span></td>
+        <td class="text-end"><div class="d-flex gap-1 justify-content-end" th:if="${j.postedBy.id == meId}">
+          <a class="btn btn-sm btn-outline-primary" th:href="@{/college/jobs/{id}/applicants(id=${j.id})}">Applicants</a>
+          <form th:action="@{/college/jobs/{id}/toggle(id=${j.id})}" method="post" class="m-0">
+            <button class="btn btn-sm btn-outline-secondary" th:text="${j.active} ? 'Close' : 'Re-open'">Close</button></form></div></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(jobs)}"><i class="bi bi-briefcase"></i>No jobs yet. Post one, or verify recruiters so they can post.</div>
+</div>
+</main>
+</body>
+</html>

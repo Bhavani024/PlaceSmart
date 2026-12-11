@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Students list', 'roster', ~{::main})}">
+<body>
+<main>
+<div class="mb-4"><h3 class="mb-1">Student list (roll number + name)</h3>
+  <p class="text-muted mb-0">A student can create an account only if their roll number <b>and</b> name match this list - one account per roll number.</p></div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-file-earmark-spreadsheet me-2 text-primary"></i>Upload CSV / Excel</h6>
+      <form th:action="@{/college/roster/upload}" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <input type="file" name="file" class="form-control mb-2" accept=".csv,.xlsx,.xls,.txt" required>
+        <div class="invalid-feedback">Choose a .csv, .xlsx or .xls file</div>
+        <div class="form-text mb-3">Two columns: <b>Roll No</b> and <b>Name</b>, with a header row (e.g. <code>Roll No, Name</code>). Max 5 MB.</div>
+        <button class="btn btn-primary w-100"><i class="bi bi-upload me-1"></i>Upload</button>
+      </form>
+    </div>
+    <div class="card p-4 mb-3">
+      <h6 class="mb-3"><i class="bi bi-person-plus me-2 text-primary"></i>Add one student</h6>
+      <form th:action="@{/college/roster/single}" method="post" class="needs-validation" novalidate>
+        <input name="rollNo" class="form-control mb-2" placeholder="Roll number, e.g. 21CS1045" required maxlength="30"
+               pattern="[A-Za-z0-9][A-Za-z0-9\/_.\-]{1,29}">
+        <div class="invalid-feedback mb-2">2-30 characters: letters, digits, / _ . -</div>
+        <input name="name" class="form-control mb-3" placeholder="Full name" required minlength="2" maxlength="80">
+        <div class="invalid-feedback mb-2">Enter the student's name</div>
+        <button class="btn btn-outline-primary w-100">Add student</button>
+      </form>
+    </div>
+    <div class="card p-4">
+      <h6 class="mb-3"><i class="bi bi-card-list me-2 text-primary"></i>Paste many</h6>
+      <form th:action="@{/college/roster}" th:object="${form}" method="post" class="needs-validation" novalidate>
+        <textarea th:field="*{rollNumbers}" rows="5" class="form-control" required maxlength="50000"
+                  placeholder="21CS1001, Ravi Kumar&#10;21CS1002, Anita Rao" th:classappend="${#fields.hasErrors('rollNumbers')} ? 'is-invalid'"></textarea>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('rollNumbers')}" th:errors="*{rollNumbers}"></div>
+        <div class="invalid-feedback" th:unless="${#fields.hasErrors('rollNumbers')}">Enter at least one student</div>
+        <div class="form-text mb-3">One student per line: <code>roll number, name</code>. Duplicates are skipped.</div>
+        <button class="btn btn-outline-primary w-100">Add to list</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8"><div class="card overflow-hidden">
+    <div class="p-3 pb-0 d-flex justify-content-between align-items-center">
+      <h6 class="mb-0"><span th:text="${#lists.size(entries)}">0</span> students</h6>
+      <input id="rollSearch" class="form-control form-control-sm" style="max-width:220px" placeholder="Filter by roll no or name"></div>
+    <div class="table-responsive" style="max-height:560px;overflow:auto"><table class="table table-modern align-middle">
+      <thead><tr><th>Roll number</th><th>Name</th><th>Account</th><th class="text-end"></th></tr></thead>
+      <tbody>
+        <tr th:each="e : ${entries}" class="roll-row"
+            th:attr="data-roll=${#strings.toLowerCase(e.rollNo + ' ' + (e.studentName == null ? '' : e.studentName))}">
+          <td><b th:text="${e.rollNo}">ROLL</b></td>
+          <td th:text="${e.studentName} ?: '- (no name, re-add this student)'">Name</td>
+          <td><span class="status status-APPROVED" th:if="${e.registered}">Registered</span>
+              <span class="status status-PENDING" th:unless="${e.registered}">Not registered yet</span></td>
+          <td class="text-end"><form th:unless="${e.registered}" th:action="@{/college/roster/{id}/delete(id=${e.id})}" method="post" class="m-0"
+                data-confirm="Remove this student from the list?">
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td>
+        </tr>
+      </tbody></table></div>
+    <div class="empty" th:if="${#lists.isEmpty(entries)}"><i class="bi bi-card-list"></i>No students yet. Add roll numbers with names to let them sign up.</div>
+  </div></div>
+</div>
+<script>
+  var rs = document.getElementById('rollSearch');
+  if (rs) rs.addEventListener('input', function () {
+    var t = rs.value.trim().toLowerCase();
+    document.querySelectorAll('.roll-row').forEach(function (r) { r.classList.toggle('d-none', r.dataset.roll.indexOf(t) === -1); });
+  });
+</script>
+</main>
+</body>
+</html>

@@ -9,10 +9,16 @@
   <a class="btn btn-primary" th:href="@{/student/jobs}"><i class="bi bi-stars me-1"></i>Explore AI matches</a>
 </div>
 
+<div class="callout mb-4" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534" th:if="${profile.placed}">
+  <i class="bi bi-trophy-fill fs-4"></i>
+  <div><b>You are placed at <span th:text="${profile.placedSalaryLpa}">0</span> LPA.</b><br>
+    You can still apply to jobs that pay at least this much.</div>
+</div>
+
 <div class="callout mb-4" th:if="${incomplete}">
   <i class="bi bi-exclamation-circle-fill fs-4"></i>
   <div><b>Complete your profile to unlock accurate matches.</b><br>
-    Add your CGPA, skills and a resume summary. <a th:href="@{/student/profile}" class="fw-semibold">Update profile →</a></div>
+    Upload your resume, and add your CGPA and backlogs. <a th:href="@{/student/profile}" class="fw-semibold">Update profile →</a></div>
 </div>
 
 <div class="row g-3 mb-4">
@@ -36,8 +42,8 @@
         <div class="ring ring-sm" th:classappend="${m.score >= 70} ? 'ring-high' : (${m.score >= 40} ? 'ring-mid' : 'ring-low')"
              th:style="'--p:' + ${m.score}"><span th:text="${m.score} + '%'">0%</span></div>
         <div>
-          <h6 class="mb-1" th:text="${m.job.title}">Job title</h6>
-          <div class="small text-muted"><i class="bi bi-building me-1"></i><span th:text="${m.job.recruiter.companyName}">Company</span></div>
+          <h6 class="mb-1"><a class="text-reset text-decoration-none" th:href="@{/student/jobs/{id}(id=${m.job.id})}" th:text="${m.job.title}">Job title</a></h6>
+          <div class="small text-muted"><i class="bi bi-building me-1"></i><span th:text="${m.job.companyName}">Company</span></div>
           <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i><span th:text="${m.job.location}">Location</span></div>
         </div>
       </div>

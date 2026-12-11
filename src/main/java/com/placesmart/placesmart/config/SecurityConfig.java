@@ -21,8 +21,9 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/", "/login", "/register", "/css/**", "/error").permitAll()
+                .requestMatchers("/", "/login", "/register", "/register/**", "/forgot-password", "/reset-password", "/css/**", "/error").permitAll()  
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/college/**").hasRole("COLLEGE_ADMIN")
                 .requestMatchers("/student/**").hasRole("STUDENT")
                 .requestMatchers("/recruiter/**").hasRole("RECRUITER")
                 .anyRequest().authenticated())
@@ -32,6 +33,7 @@ public class SecurityConfig {
                     String role = auth.getAuthorities().iterator().next().getAuthority();
                     String target = switch (role) {
                         case "ROLE_ADMIN" -> "/admin/dashboard";
+                        case "ROLE_COLLEGE_ADMIN" -> "/college/dashboard";
                         case "ROLE_RECRUITER" -> "/recruiter/dashboard";
                         default -> "/student/dashboard";
                     };

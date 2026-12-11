@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Students', 'students', ~{::main})}">
+<body>
+<main>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div><h3 class="mb-1">Students</h3><p class="text-muted mb-0">All students across colleges.</p></div>
+  <a class="btn btn-primary" th:href="@{/admin/students/new(collegeId=${collegeId})}"><i class="bi bi-person-plus me-1"></i>Add student</a>
+</div>
+<form method="get" th:action="@{/admin/students}" class="row g-2 mb-3">
+  <div class="col-md-4"><select name="collegeId" class="form-select" onchange="this.form.submit()">
+    <option value="">All colleges</option>
+    <option th:each="c : ${colleges}" th:value="${c.id}" th:text="${c.name}" th:selected="${collegeId != null and c.id == collegeId}"></option></select></div>
+  <div class="col-md-3"><select name="filter" class="form-select" onchange="this.form.submit()">
+    <option value="all" th:selected="${filter == 'all'}">All students</option>
+    <option value="placed" th:selected="${filter == 'placed'}">Placed only</option></select></div>
+  <div class="col-md-5"><div class="input-group"><input name="q" th:value="${q}" class="form-control" placeholder="Search name, roll no or email">
+    <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button></div></div>
+</form>
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>Student</th><th>College</th><th>Roll no</th><th>CGPA</th><th>Backlogs</th><th>Placement</th><th>Account</th><th class="text-end"></th></tr></thead>
+    <tbody>
+      <tr th:each="s : ${students}">
+        <td><a class="fw-bold text-reset text-decoration-none" th:href="@{/admin/students/{id}(id=${s.id})}" th:text="${s.user.name}">Name</a>
+          <div class="small text-muted" th:text="${s.user.email}"></div></td>
+        <td th:text="${s.college.name}">College</td>
+        <td th:text="${s.rollNo}">ROLL</td>
+        <td th:text="${s.cgpa} ?: '-'">-</td>
+        <td th:text="${s.backlogs} ?: '-'">-</td>
+        <td><span class="status status-SELECTED" th:if="${s.placed}" th:text="'Placed · ' + ${s.placedSalaryLpa} + ' LPA'">Placed</span>
+            <span class="text-muted small" th:unless="${s.placed}">Not placed</span></td>
+        <td><span class="status status-APPROVED" th:if="${s.user.enabled}">Active</span>
+            <span class="status status-REJECTED" th:unless="${s.user.enabled}">Disabled</span></td>
+        <td class="text-end"><div class="d-flex gap-1 justify-content-end">
+          <form th:action="@{/admin/students/{id}/toggle(id=${s.id})}" method="post" class="m-0">
+            <button class="btn btn-sm btn-outline-secondary" th:text="${s.user.enabled} ? 'Disable' : 'Enable'">Disable</button></form>
+          <form th:action="@{/admin/students/{id}/delete(id=${s.id})}" method="post" class="m-0"
+                data-confirm="Delete this student account and all applications? This cannot be undone.">
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></div></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(students)}"><i class="bi bi-mortarboard"></i>No students found.</div>
+</div>
+</main>
+</body>
+</html>

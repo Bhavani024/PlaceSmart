@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Student', 'students', ~{::main})}">
+<body>
+<main>
+<a class="text-decoration-none small" th:href="@{|${base}/students|}"><i class="bi bi-arrow-left"></i> Back to students</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-2 mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(s.user.name,0,1))}">A</div>
+    <div><h3 class="mb-0" th:text="${s.user.name}">Name</h3>
+      <div class="text-muted"><span th:text="${s.rollNo}">ROLL</span> &middot; <span th:text="${s.college.name}">College</span></div></div>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <span class="status status-APPROVED" th:if="${s.user.enabled}">Active</span>
+    <span class="status status-REJECTED" th:unless="${s.user.enabled}">Disabled</span>
+    <form th:action="@{|${base}/students/${s.id}/toggle|}" method="post" class="m-0">
+      <input type="hidden" name="back" value="detail">
+      <button class="btn btn-sm btn-outline-secondary" th:text="${s.user.enabled} ? 'Disable' : 'Enable'">Disable</button></form>
+    <form th:action="@{|${base}/students/${s.id}/delete|}" method="post" class="m-0"
+          data-confirm="Delete this student account, their applications and roll number? This cannot be undone.">
+      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Remove</button></form>
+  </div>
+</div>
+
+<div class="callout mb-4" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534" th:if="${s.placed}">
+  <i class="bi bi-trophy-fill fs-4"></i>
+  <div><b>Placed</b> with a package of <b th:text="${s.placedSalaryLpa} + ' LPA'">0 LPA</b>.</div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card p-4 h-100">
+    <h6 class="mb-3"><i class="bi bi-person-vcard me-2 text-primary"></i>Details</h6>
+    <dl class="row mb-0 small">
+      <dt class="col-5 text-muted">Email</dt><dd class="col-7" th:text="${s.user.email}"></dd>
+      <dt class="col-5 text-muted">Phone</dt><dd class="col-7" th:text="${s.phone} ?: '-'"></dd>
+      <dt class="col-5 text-muted">Branch</dt><dd class="col-7" th:text="${s.branch} ?: '-'"></dd>
+      <dt class="col-5 text-muted">CGPA</dt><dd class="col-7" th:text="${s.cgpa} ?: '-'"></dd>
+      <dt class="col-5 text-muted">Backlogs</dt><dd class="col-7" th:text="${s.backlogs} ?: '-'"></dd>
+      <dt class="col-5 text-muted">Graduation year</dt><dd class="col-7" th:text="${s.graduationYear} ?: '-'"></dd>
+    </dl></div></div>
+  <div class="col-lg-6"><div class="card p-4 h-100">
+    <h6 class="mb-3"><i class="bi bi-lightning-charge me-2 text-primary"></i>Skills &amp; resume</h6>
+    <div class="d-flex flex-wrap gap-1 mb-3" th:if="${s.skills != null and !#strings.isEmpty(s.skills)}">
+      <span class="chip chip-neutral" th:each="k : ${s.skills.split(',')}" th:text="${k.trim()}">skill</span></div>
+    <p class="text-muted small" th:if="${s.skills == null or #strings.isEmpty(s.skills)}">No skills added yet.</p>
+    <p class="small mb-3" th:if="${!#strings.isEmpty(s.resumeSummary)}" th:text="${s.resumeSummary}"></p>
+    <a class="btn btn-sm btn-outline-primary" th:if="${s.resumeStoredName != null}" th:href="@{|${base}/students/${s.id}/resume|}">
+      <i class="bi bi-file-earmark-arrow-down me-1"></i><span th:text="${s.resumeFileName}">resume.pdf</span></a>
+    <span class="text-muted small" th:if="${s.resumeStoredName == null}">No resume uploaded.</span>
+  </div></div>
+</div>
+
+<h5 class="mb-3">Applications</h5>
+<div class="card overflow-hidden">
+  <div class="table-responsive"><table class="table table-modern align-middle">
+    <thead><tr><th>Job</th><th>Company</th><th>Package</th><th>Applied</th><th>AI match</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr th:each="a : ${applications}">
+        <td><b th:text="${a.job.title}">Job</b></td>
+        <td th:text="${a.job.companyName}">Company</td>
+        <td th:text="${a.job.salaryLpa} + ' LPA'">0</td>
+        <td th:text="${#temporals.format(a.appliedAt,'dd MMM yyyy')}"></td>
+        <td th:text="${a.matchScore} + '%'">0%</td>
+        <td><span class="status" th:classappend="'status-' + ${a.status}" th:text="${a.status}">APPLIED</span></td>
+      </tr>
+    </tbody></table></div>
+  <div class="empty" th:if="${#lists.isEmpty(applications)}"><i class="bi bi-send"></i>No applications yet.</div>
+</div>
+</main>
+</body>
+</html>

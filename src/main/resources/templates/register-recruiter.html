@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Recruiter sign up', 'register', ~{::main})}">
+<body>
+<main>
+<div class="row justify-content-center"><div class="col-lg-7 col-md-9">
+  <div class="card p-4 p-md-5">
+    <h3 class="mb-1">Recruiter sign up</h3>
+    <p class="text-muted mb-4">Choose the colleges you want to hire from. Each college admin verifies your company; you can post jobs once at least one college approves you.</p>
+    <form th:action="@{/register/recruiter}" th:object="${form}" method="post" class="needs-validation" novalidate>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label">Your name</label>
+          <input th:field="*{name}" class="form-control" required minlength="2" maxlength="80"
+                 th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('name')}">Enter your name (2-80 characters)</div></div>
+        <div class="col-md-6"><label class="form-label">Company name</label>
+          <input th:field="*{companyName}" class="form-control" placeholder="e.g. Acme Technologies" required minlength="2" maxlength="120"
+                 th:classappend="${#fields.hasErrors('companyName')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('companyName')}" th:errors="*{companyName}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('companyName')}">Enter your company name</div></div>
+      </div>
+      <div class="mb-3"><label class="form-label">Work email</label>
+        <input th:field="*{email}" type="email" class="form-control" required maxlength="120"
+               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        <div class="invalid-feedback" th:unless="${#fields.hasErrors('email')}">Enter a valid email address</div></div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label">Password</label>
+          <input th:field="*{password}" type="password" class="form-control" required minlength="8" maxlength="64"
+                 pattern="(?=.*[A-Za-z])(?=.*\d).{8,64}" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('password')}">At least 8 characters with a letter and a number</div></div>
+        <div class="col-md-6"><label class="form-label">Confirm password</label>
+          <input th:field="*{confirmPassword}" type="password" class="form-control" required
+                 th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('confirmPassword')}">Passwords must match</div></div>
+      </div>
+      <div class="mb-4"><label class="form-label">Colleges you want to hire from</label>
+        <div class="alert alert-warning py-2" th:if="${#lists.isEmpty(colleges)}">No verified college is available yet.</div>
+        <div class="border rounded-3 p-2" style="max-height:220px;overflow:auto">
+          <div class="form-check py-1" th:each="c : ${colleges}">
+            <input class="form-check-input college-box" type="checkbox" th:field="*{collegeIds}" th:value="${c.id}">
+            <label class="form-check-label" th:for="${#ids.prev('collegeIds')}" th:text="${c.name + ' - ' + c.city}">College</label>
+          </div>
+        </div>
+        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('collegeIds')}" th:errors="*{collegeIds}"></div>
+        <div class="text-danger small mt-1 d-none" id="collegeErr">Select at least one college</div></div>
+      <button class="btn btn-primary w-100 py-2" th:disabled="${#lists.isEmpty(colleges)}">Create account</button>
+    </form>
+    <p class="mt-4 mb-0 text-center text-muted">Already registered? <a th:href="@{/login}" class="fw-semibold text-decoration-none">Login</a></p>
+  </div>
+</div></div>
+<script>
+  document.querySelector('form.needs-validation').addEventListener('submit', function (e) {
+    var any = document.querySelector('.college-box:checked');
+    document.getElementById('collegeErr').classList.toggle('d-none', !!any);
+    if (!any) e.preventDefault();
+  });
+</script>
+</main>
+</body>
+</html>

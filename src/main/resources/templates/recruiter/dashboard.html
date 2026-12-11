@@ -1,35 +1,69 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: layout('Recruiter Dashboard', 'dashboard', ~{::main})}">
+      th:replace="~{layout :: layout('Recruiter Dashboard', 'jobs', ~{::main})}">
 <body>
 <main>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
   <div><h3 class="mb-1">Jobs by <span th:text="${recruiter.companyName}">Company</span></h3>
     <p class="text-muted mb-0">Manage your openings and review ranked applicants.</p></div>
-  <a class="btn btn-primary" th:href="@{/recruiter/jobs/new}"><i class="bi bi-plus-lg me-1"></i>Post a job</a>
+  <a class="btn btn-primary" th:href="@{/recruiter/jobs/new}" th:if="${canPost}"><i class="bi bi-plus-lg me-1"></i>Post a job</a>
+</div>
+
+<div class="callout mb-4" th:unless="${canPost}">
+  <i class="bi bi-hourglass-split fs-4"></i>
+  <div><b>Waiting for college verification.</b><br>
+    A college admin has to verify your company before you can post jobs. You will see the status below.</div>
 </div>
 
 <div class="row g-3 mb-4">
   <div class="col-md-4"><div class="card stat-card"><div class="stat-icon soft-indigo"><i class="bi bi-briefcase"></i></div>
     <div><div class="stat-value" th:text="${#lists.size(jobs)}">0</div><div class="stat-label">Jobs posted</div></div></div></div>
   <div class="col-md-4"><div class="card stat-card"><div class="stat-icon soft-green"><i class="bi bi-patch-check"></i></div>
-    <div><div class="stat-value" th:text="${jobs.?[approved].size()}">0</div><div class="stat-label">Approved</div></div></div></div>
+    <div><div class="stat-value" th:text="${approvals.?[status.name() == 'APPROVED'].size()}">0</div><div class="stat-label">Colleges verified you</div></div></div></div>
   <div class="col-md-4"><div class="card stat-card"><div class="stat-icon soft-amber"><i class="bi bi-hourglass-split"></i></div>
-    <div><div class="stat-value" th:text="${jobs.?[!approved and active].size()}">0</div><div class="stat-label">Awaiting approval</div></div></div></div>
+    <div><div class="stat-value" th:text="${approvals.?[status.name() == 'PENDING'].size()}">0</div><div class="stat-label">Awaiting verification</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7"><div class="card overflow-hidden h-100">
+    <div class="p-3 pb-0"><h6 class="mb-2"><i class="bi bi-bank me-2 text-primary"></i>College verification</h6></div>
+    <div class="table-responsive"><table class="table table-modern align-middle">
+      <thead><tr><th>College</th><th>Requested</th><th>Status</th></tr></thead>
+      <tbody><tr th:each="a : ${approvals}">
+        <td><b th:text="${a.college.name}">College</b><div class="small text-muted" th:text="${a.college.city}"></div></td>
+        <td th:text="${#temporals.format(a.requestedAt,'dd MMM yyyy')}"></td>
+        <td><span class="status" th:classappend="'status-' + ${a.status}" th:text="${a.status}">PENDING</span></td></tr></tbody></table></div>
+    <div class="empty" th:if="${#lists.isEmpty(approvals)}"><i class="bi bi-bank"></i>No requests yet.</div>
+  </div></div>
+  <div class="col-lg-5"><div class="card p-3 h-100">
+    <h6 class="mb-2"><i class="bi bi-plus-circle me-2 text-primary"></i>Hire from more colleges</h6>
+    <p class="text-muted small" th:if="${#lists.isEmpty(availableColleges)}">You have already requested every verified college.</p>
+    <form th:unless="${#lists.isEmpty(availableColleges)}" th:action="@{/recruiter/colleges}" th:object="${collegesForm}" method="post" class="needs-validation" novalidate>
+      <div class="border rounded-3 p-2 mb-3" style="max-height:170px;overflow:auto">
+        <div class="form-check py-1" th:each="c : ${availableColleges}">
+          <input class="form-check-input more-college" type="checkbox" th:field="*{collegeIds}" th:value="${c.id}">
+          <label class="form-check-label" th:for="${#ids.prev('collegeIds')}" th:text="${c.name + ' - ' + c.city}">College</label></div></div>
+      <button class="btn btn-sm btn-outline-primary">Request verification</button>
+    </form>
+  </div></div>
 </div>
 
 <div class="card overflow-hidden">
   <div class="table-responsive"><table class="table table-modern align-middle">
-    <thead><tr><th>Job</th><th>Deadline</th><th>Approval</th><th>Applicants</th><th></th></tr></thead>
+    <thead><tr><th>Job</th><th>Package</th><th>Deadline</th><th>Status</th><th>Applicants</th><th></th></tr></thead>
     <tbody>
       <tr th:each="j : ${jobs}">
         <td><b th:text="${j.title}">Title</b><div class="small text-muted" th:text="${j.location}"></div></td>
+        <td th:text="${j.salaryLpa} + ' LPA'">0</td>
         <td th:text="${j.deadline}"></td>
-        <td><span class="status status-APPROVED" th:if="${j.approved}">Approved</span>
-            <span class="status status-PENDING" th:if="${!j.approved and j.active}">Pending</span>
-            <span class="status status-REJECTED" th:if="${!j.approved and !j.active}">Rejected</span></td>
+        <td><span class="status status-APPROVED" th:if="${j.active and !j.deadline.isBefore(#temporals.createToday())}">Open</span>
+            <span class="status status-REJECTED" th:if="${!j.active}">Closed</span>
+            <span class="status status-PENDING" th:if="${j.active and j.deadline.isBefore(#temporals.createToday())}">Expired</span></td>
         <td><span class="chip chip-info"><i class="bi bi-people"></i><span th:text="${counts.get(j.id)}">0</span></span></td>
-        <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/recruiter/jobs/{id}/applicants(id=${j.id})}">View applicants</a></td>
+        <td class="text-end"><div class="d-flex gap-1 justify-content-end">
+          <a class="btn btn-sm btn-outline-primary" th:href="@{/recruiter/jobs/{id}/applicants(id=${j.id})}">Applicants</a>
+          <form th:action="@{/recruiter/jobs/{id}/toggle(id=${j.id})}" method="post" class="m-0">
+            <button class="btn btn-sm btn-outline-secondary" th:text="${j.active} ? 'Close' : 'Re-open'">Close</button></form></div></td>
       </tr>
     </tbody></table></div>
   <div class="empty" th:if="${#lists.isEmpty(jobs)}"><i class="bi bi-briefcase"></i>No jobs posted yet.</div>

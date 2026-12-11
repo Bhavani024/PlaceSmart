@@ -1,47 +1,100 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: layout('Register', 'register', ~{::main})}">
+      th:replace="~{layout :: layout('Get started', 'register', ~{::main})}">
 <body>
 <main>
-<div class="row justify-content-center"><div class="col-lg-6 col-md-8">
-  <div class="card p-4 p-md-5">
-    <h3 class="mb-1">Create your account</h3>
-    <p class="text-muted mb-4">Choose how you will use PlaceSmart.</p>
-    <form th:action="@{/register}" th:object="${form}" method="post">
-      <div class="d-flex gap-3 mb-4">
-        <label class="role-option"><input type="radio" th:field="*{role}" value="STUDENT">
-          <span class="role-card"><i class="bi bi-mortarboard"></i>Student</span></label>
-        <label class="role-option"><input type="radio" th:field="*{role}" value="RECRUITER">
-          <span class="role-card"><i class="bi bi-building"></i>Recruiter</span></label>
-      </div>
-      <div class="mb-3"><label class="form-label">Full name</label>
-        <div class="input-group"><span class="input-group-text"><i class="bi bi-person"></i></span>
-          <input th:field="*{name}" class="form-control" placeholder="Your full name"></div>
-        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div></div>
-      <div class="mb-3"><label class="form-label">Email</label>
-        <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span>
-          <input th:field="*{email}" type="email" class="form-control" placeholder="you@example.com"></div>
-        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div></div>
-      <div class="mb-3"><label class="form-label">Password</label>
-        <div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span>
-          <input th:field="*{password}" type="password" class="form-control" placeholder="At least 6 characters"></div>
-        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div></div>
-      <div class="mb-4 d-none" id="companyBox"><label class="form-label">Company name</label>
-        <div class="input-group"><span class="input-group-text"><i class="bi bi-building"></i></span>
-          <input th:field="*{companyName}" class="form-control" placeholder="e.g. Acme Technologies"></div></div>
-      <button class="btn btn-primary w-100 py-2">Create account</button>
-    </form>
-    <p class="mt-4 mb-0 text-center text-muted">Already registered? <a th:href="@{/login}" class="fw-semibold text-decoration-none">Login</a></p>
+
+<!-- ===== Choose a role ===== -->
+<div class="text-center mb-4">
+  <h2 class="mb-2">Join PlaceSmart</h2>
+  <p class="text-muted">Choose how you will use the platform.</p>
+</div>
+<div class="row g-4 justify-content-center">
+  <div class="col-md-4"><a th:href="@{/register/student}" class="text-decoration-none text-reset">
+    <div class="card card-hover p-4 h-100 text-center">
+      <div class="feature-icon soft-indigo mb-3 mx-auto"><i class="bi bi-mortarboard"></i></div>
+      <h5>I'm a student</h5>
+      <p class="text-muted mb-0">Create your account with your roll number. Your college admin must have added it first.</p></div></a></div>
+  <div class="col-md-4"><a th:href="@{/register/college}" class="text-decoration-none text-reset">
+    <div class="card card-hover p-4 h-100 text-center">
+      <div class="feature-icon soft-green mb-3 mx-auto"><i class="bi bi-bank"></i></div>
+      <h5>Apply as a college</h5>
+      <p class="text-muted mb-0">Send your college details. Once we accept, your admin login is emailed to you.</p></div></a></div>
+  <div class="col-md-4"><a th:href="@{/register/recruiter}" class="text-decoration-none text-reset">
+    <div class="card card-hover p-4 h-100 text-center">
+      <div class="feature-icon soft-cyan mb-3 mx-auto"><i class="bi bi-building"></i></div>
+      <h5>I'm a recruiter</h5>
+      <p class="text-muted mb-0">Pick the colleges you hire from. Each college admin verifies you before you can post jobs.</p></div></a></div>
+</div>
+<p class="mt-4 text-center text-muted">Already registered? <a th:href="@{/login}" class="fw-semibold text-decoration-none">Login</a></p>
+
+<!-- ===== How it works ===== -->
+<section class="mt-5 pt-4">
+  <h4 class="text-center mb-4">How it works</h4>
+  <div class="row g-4">
+    <div class="col-md-3 d-flex gap-3"><div class="step-num">1</div>
+      <div><h6 class="mb-1">College applies</h6>
+        <p class="text-muted mb-0 small">The college sends its details. After verification, the admin login arrives by email.</p></div></div>
+    <div class="col-md-3 d-flex gap-3"><div class="step-num">2</div>
+      <div><h6 class="mb-1">Roll numbers added</h6>
+        <p class="text-muted mb-0 small">The college admin uploads a CSV or Excel file, or adds students one by one.</p></div></div>
+    <div class="col-md-3 d-flex gap-3"><div class="step-num">3</div>
+      <div><h6 class="mb-1">Students &amp; recruiters join</h6>
+        <p class="text-muted mb-0 small">Students sign up with their roll number. Recruiters get verified by the college.</p></div></div>
+    <div class="col-md-3 d-flex gap-3"><div class="step-num">4</div>
+      <div><h6 class="mb-1">Smart matching</h6>
+        <p class="text-muted mb-0 small">Resumes are read for skills, and jobs are ranked by fit and eligibility.</p></div></div>
   </div>
-</div></div>
-<script>
-  function syncRole() {
-    var picked = document.querySelector('input[name=role]:checked');
-    document.getElementById('companyBox').classList.toggle('d-none', !picked || picked.value !== 'RECRUITER');
-  }
-  document.querySelectorAll('input[name=role]').forEach(function (r) { r.addEventListener('change', syncRole); });
-  syncRole();
-</script>
+</section>
+
+<!-- ===== Why PlaceSmart ===== -->
+<section class="mt-5 pt-4">
+  <h4 class="text-center mb-4">Why PlaceSmart</h4>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="card p-4 h-100">
+      <div class="feature-icon soft-indigo mb-3"><i class="bi bi-file-earmark-person"></i></div>
+      <h6>Resume-based skills</h6>
+      <p class="text-muted small mb-0">Upload a PDF or Word resume and your skills are picked up automatically to find matching jobs.</p></div></div>
+    <div class="col-md-4"><div class="card p-4 h-100">
+      <div class="feature-icon soft-green mb-3"><i class="bi bi-clipboard-check"></i></div>
+      <h6>Clear eligibility</h6>
+      <p class="text-muted small mb-0">CGPA, backlog and salary rules are shown on every job, so you know before you apply why you can or can't.</p></div></div>
+    <div class="col-md-4"><div class="card p-4 h-100">
+      <div class="feature-icon soft-cyan mb-3"><i class="bi bi-shield-check"></i></div>
+      <h6>Verified colleges &amp; recruiters</h6>
+      <p class="text-muted small mb-0">Every college is approved and every recruiter is verified by the college, so only genuine drives reach students.</p></div></div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="mt-5 pt-4 mb-4">
+  <h4 class="text-center mb-4">Common questions</h4>
+  <div class="row justify-content-center"><div class="col-lg-8">
+    <div class="accordion" id="faq">
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+          I'm a student and my roll number isn't accepted.</button></h2>
+        <div id="q1" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">
+          Your college admin has to add your roll number first. Ask them to add it, then try again. Each roll number can create only one account.</div></div></div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+          My college applied. When will I get my login?</button></h2>
+        <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">
+          As soon as the PlaceSmart team accepts the application, a temporary password is emailed to the contact address you gave. Change it after your first login.</div></div></div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+          Why can't I post jobs as a recruiter yet?</button></h2>
+        <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">
+          At least one college admin must verify your company first. Their decision appears on your dashboard.</div></div></div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+          I forgot my password.</button></h2>
+        <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">
+          Use "Forgot password?" on the <a th:href="@{/login}">login page</a> and we'll email you a reset link.</div></div></div>
+    </div>
+  </div></div>
+</section>
+
 </main>
 </body>
 </html>

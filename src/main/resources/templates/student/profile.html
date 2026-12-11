@@ -5,30 +5,122 @@
 <main>
 <div class="row justify-content-center"><div class="col-lg-9">
   <div class="mb-4"><h3 class="mb-1">My profile</h3>
-    <p class="text-muted mb-0">The more complete your profile, the better your AI match scores.</p></div>
-  <form th:action="@{/student/profile}" th:object="${profile}" method="post">
+    <p class="text-muted mb-0">Upload your resume and keep your academics up to date - jobs are matched and checked against them.</p></div>
+
+  <div class="callout mb-4" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534" th:if="${profile.placed}">
+    <i class="bi bi-trophy-fill fs-4"></i>
+    <div><b>You are placed at <span th:text="${profile.placedSalaryLpa}">0</span> LPA.</b><br>
+      You can now apply only to jobs that pay at least this much.</div></div>
+
+  <form th:action="@{/student/profile}" th:object="${form}" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
     <div class="card p-4 mb-3">
-      <h6 class="mb-3"><i class="bi bi-person-vcard me-2 text-primary"></i>Academic details</h6>
+      <h6 class="mb-3"><i class="bi bi-person-vcard me-2 text-primary"></i>Account &amp; academics</h6>
       <div class="row g-3">
-        <div class="col-md-4"><label class="form-label">Roll number</label><input th:field="*{rollNo}" class="form-control"></div>
-        <div class="col-md-4"><label class="form-label">Branch</label><input th:field="*{branch}" class="form-control" placeholder="e.g. CSE"></div>
-        <div class="col-md-4"><label class="form-label">Phone</label><input th:field="*{phone}" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">CGPA (0-10)</label><input th:field="*{cgpa}" type="number" step="0.01" min="0" max="10" class="form-control"></div>
-        <div class="col-md-6"><label class="form-label">Graduation year</label><input th:field="*{graduationYear}" type="number" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">Name</label>
+          <input class="form-control" th:value="${profile.user.name}" disabled></div>
+        <div class="col-md-4"><label class="form-label">Roll number</label>
+          <input class="form-control" th:value="${profile.rollNo}" disabled></div>
+        <div class="col-md-4"><label class="form-label">College</label>
+          <input class="form-control" th:value="${profile.college.name}" disabled></div>
+        <div class="col-12"><div class="form-text mt-0">Name, roll number and college are fixed. Contact your college admin if they are wrong.</div></div>
+
+        <div class="col-md-6"><label class="form-label">Email (login)</label>
+          <input th:field="*{email}" type="email" class="form-control" required maxlength="120"
+                 th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('email')}">Enter a valid email address</div>
+          <div class="form-text">Changing it logs you out so you can sign in again.</div></div>
+        <div class="col-md-6"><label class="form-label">Phone</label>
+          <input th:field="*{phone}" class="form-control" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile" required
+                 th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('phone')}">Enter a 10-digit mobile number</div></div>
+        <div class="col-md-4"><label class="form-label">Branch</label>
+          <input th:field="*{branch}" class="form-control" placeholder="e.g. CSE" required maxlength="50"
+                 th:classappend="${#fields.hasErrors('branch')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('branch')}" th:errors="*{branch}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('branch')}">Enter your branch</div></div>
+        <div class="col-md-3"><label class="form-label">CGPA (0-10)</label>
+          <input th:field="*{cgpa}" type="number" step="0.01" min="0" max="10" class="form-control" required
+                 th:classappend="${#fields.hasErrors('cgpa')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('cgpa')}" th:errors="*{cgpa}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('cgpa')}">Enter a CGPA between 0 and 10</div></div>
+        <div class="col-md-2"><label class="form-label">Backlogs</label>
+          <input th:field="*{backlogs}" type="number" step="1" min="0" max="50" class="form-control" required
+                 th:classappend="${#fields.hasErrors('backlogs')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('backlogs')}" th:errors="*{backlogs}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('backlogs')}">0 if none</div></div>
+        <div class="col-md-3"><label class="form-label">Graduation year</label>
+          <input th:field="*{graduationYear}" type="number" min="2020" max="2040" class="form-control" required
+                 th:classappend="${#fields.hasErrors('graduationYear')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('graduationYear')}" th:errors="*{graduationYear}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('graduationYear')}">2020 - 2040</div></div>
       </div>
     </div>
+
     <div class="card p-4 mb-3">
-      <h6 class="mb-3"><i class="bi bi-lightning-charge me-2 text-primary"></i>Skills &amp; resume</h6>
+      <h6 class="mb-3"><i class="bi bi-file-earmark-person me-2 text-primary"></i>Resume</h6>
+      <div class="mb-3">
+        <div class="d-flex align-items-center gap-2 mb-2" th:if="${profile.resumeStoredName != null}">
+          <i class="bi bi-file-earmark-check text-success"></i>
+          <a th:href="@{/student/resume}" class="fw-semibold text-decoration-none" th:text="${profile.resumeFileName}">resume.pdf</a>
+          <span class="text-muted small">(current resume)</span></div>
+        <label class="form-label" th:text="${profile.resumeStoredName != null} ? 'Replace resume' : 'Upload resume'">Upload resume</label>
+        <input type="file" name="resume" class="form-control" accept=".pdf,.docx,.txt"
+               th:classappend="${resumeError != null} ? 'is-invalid'" id="resumeInput">
+        <div class="invalid-feedback" th:if="${resumeError != null}" th:text="${resumeError}"></div>
+        <div class="text-danger small mt-1 d-none" id="resumeClientErr"></div>
+        <div class="form-text">PDF, DOCX or TXT, up to 5 MB. We read it and add the skills we find to your profile.</div></div>
       <div class="mb-3"><label class="form-label">Skills (comma separated)</label>
-        <input th:field="*{skills}" class="form-control" placeholder="java, spring boot, sql, html">
-        <div class="form-text">These are matched against each job's required skills.</div></div>
-      <div><label class="form-label">Resume summary</label>
-        <textarea th:field="*{resumeSummary}" rows="6" class="form-control" placeholder="Projects, internships, achievements..."></textarea>
-        <div class="form-text">Our AI compares this text with each job description.</div></div>
+        <input th:field="*{skills}" class="form-control" placeholder="java, spring boot, sql, html" maxlength="500"
+               th:classappend="${#fields.hasErrors('skills')} ? 'is-invalid'">
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('skills')}" th:errors="*{skills}"></div>
+        <div class="form-text">Skills found in your resume are added here automatically - edit freely. Jobs are matched on this list.</div>
+        <div class="d-flex flex-wrap gap-1 mt-2" th:if="${profile.skills != null and !#strings.isEmpty(profile.skills)}">
+          <span class="chip chip-ok" th:each="k : ${profile.skills.split(',')}" th:text="${k.trim()}">skill</span></div></div>
+      <div><label class="form-label">About me / projects (optional)</label>
+        <textarea th:field="*{resumeSummary}" rows="4" class="form-control" maxlength="3000"
+                  placeholder="Projects, internships, achievements..." th:classappend="${#fields.hasErrors('resumeSummary')} ? 'is-invalid'"></textarea>
+        <div class="invalid-feedback" th:if="${#fields.hasErrors('resumeSummary')}" th:errors="*{resumeSummary}"></div></div>
     </div>
     <button class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Save profile</button>
   </form>
+
+  <form th:action="@{/student/password}" th:object="${passwordForm}" method="post" class="needs-validation mt-4" novalidate>
+    <div class="card p-4">
+      <h6 class="mb-3"><i class="bi bi-shield-lock me-2 text-primary"></i>Change password</h6>
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">Current password</label>
+          <input th:field="*{currentPassword}" type="password" class="form-control" required
+                 th:classappend="${#fields.hasErrors('currentPassword')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('currentPassword')}">Enter your current password</div></div>
+        <div class="col-md-4"><label class="form-label">New password</label>
+          <input th:field="*{newPassword}" type="password" class="form-control" required minlength="8" maxlength="64"
+                 pattern="(?=.*[A-Za-z])(?=.*\d).{8,64}" th:classappend="${#fields.hasErrors('newPassword')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('newPassword')}">At least 8 characters with a letter and a number</div></div>
+        <div class="col-md-4"><label class="form-label">Confirm new password</label>
+          <input th:field="*{confirmPassword}" type="password" class="form-control" required
+                 th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+          <div class="invalid-feedback" th:unless="${#fields.hasErrors('confirmPassword')}">Passwords must match</div></div>
+      </div>
+      <div class="mt-3"><button class="btn btn-outline-primary">Update password</button></div>
+    </div>
+  </form>
 </div></div>
+<script>
+  document.getElementById('resumeInput').addEventListener('change', function () {
+    var f = this.files[0], err = document.getElementById('resumeClientErr'), msg = '';
+    if (f) {
+      if (!/\.(pdf|docx|txt)$/i.test(f.name)) msg = 'Only PDF, DOCX or TXT files are accepted';
+      else if (f.size > 5 * 1024 * 1024) msg = 'Resume must be 5 MB or smaller';
+    }
+    err.textContent = msg; err.classList.toggle('d-none', !msg);
+    if (msg) this.value = '';
+  });
+</script>
 </main>
 </body>
 </html>

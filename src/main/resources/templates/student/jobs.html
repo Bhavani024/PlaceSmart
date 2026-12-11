@@ -19,27 +19,31 @@
 <div class="card empty d-none" id="noResults"><i class="bi bi-search"></i>No jobs match your filters.</div>
 
 <div class="card card-hover p-4 mb-3 job-card" th:each="m : ${matches}"
-     th:attr="data-search=${#strings.toLowerCase(m.job.title + ' ' + m.job.recruiter.companyName)},data-eligible=${m.eligible}">
+     th:attr="data-search=${#strings.toLowerCase(m.job.title + ' ' + m.job.companyName)},data-eligible=${m.eligible}">
   <div class="row g-3 align-items-center">
     <div class="col-md-9">
       <div class="d-flex gap-3">
-        <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(m.job.recruiter.companyName,0,1))}">A</div>
+        <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(m.job.companyName,0,1))}">A</div>
         <div class="flex-grow-1">
           <h5 class="mb-1" th:text="${m.job.title}">Job title</h5>
           <div class="text-muted small mb-2">
-            <span class="me-3"><i class="bi bi-building me-1"></i><span th:text="${m.job.recruiter.companyName}"></span></span>
+            <span class="me-3"><i class="bi bi-building me-1"></i><span th:text="${m.job.companyName}"></span></span>
             <span class="me-3"><i class="bi bi-geo-alt me-1"></i><span th:text="${m.job.location}"></span></span>
             <span class="me-3"><i class="bi bi-cash-stack me-1"></i><span th:text="${m.job.salaryLpa} + ' LPA'"></span></span>
             <span><i class="bi bi-calendar-event me-1"></i>Apply by <span th:text="${m.job.deadline}"></span></span></div>
-          <p class="mb-2" th:text="${m.job.description}">Description</p>
+          <p class="mb-2" th:text="${#strings.abbreviate(m.job.description, 240)}">Description</p>
           <div class="d-flex flex-wrap gap-1 mb-2">
             <span class="chip" th:each="s : ${m.job.requiredSkills.split(',')}" th:with="sk=${s.trim().toLowerCase()}"
                   th:classappend="${#lists.contains(m.missing, sk)} ? 'chip-gap' : 'chip-ok'" th:text="${s.trim()}">skill</span>
           </div>
           <div class="small text-muted">
             <i class="bi bi-mortarboard me-1"></i>Min CGPA <b th:text="${m.job.minCgpa}">0</b>
+            &nbsp;&middot;&nbsp;<i class="bi bi-exclamation-diamond me-1"></i>Max backlogs
+            <b th:text="${m.job.maxBacklogs == null} ? 'No limit' : ${m.job.maxBacklogs}">No limit</b>
             &nbsp;&middot;&nbsp;<i class="bi bi-diagram-3 me-1"></i>Branches
             <b th:text="${#strings.isEmpty(m.job.allowedBranches)} ? 'All' : ${m.job.allowedBranches}">All</b></div>
+          <div class="small text-danger mt-2" th:each="b : ${m.blockers}"><i class="bi bi-slash-circle me-1"></i><span th:text="${b}"></span></div>
+          <a class="small fw-semibold text-decoration-none d-inline-block mt-2" th:href="@{/student/jobs/{id}(id=${m.job.id})}">View full description &amp; eligibility &rarr;</a>
         </div>
       </div>
     </div>
